@@ -64,6 +64,17 @@ jobs:
           node-version: 22
 
       # Comprime os arquivos do repositório para análise de segurança
+
+      - name: Cache de dependências npm/yarn
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/yarn
+            ~/.npm
+          key: node-deps-v1-${{ runner.os }}-${{ hashFiles('**/package.json', '**/yarn.lock', '**/package-lock.json') }}
+          restore-keys: |
+            node-deps-v1-${{ runner.os }}-
+
       - name: Compress files for security analysis
         uses: thedoctor0/zip-release@master
         with:

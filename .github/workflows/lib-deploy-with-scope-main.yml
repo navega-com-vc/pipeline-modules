@@ -34,6 +34,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Cache de dependências npm/yarn
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/yarn
+            ~/.npm
+          key: node-deps-v1-${{ runner.os }}-${{ hashFiles('**/package.json', '**/yarn.lock', '**/package-lock.json') }}
+          restore-keys: |
+            node-deps-v1-${{ runner.os }}-
+
       - name: Config Jfrog
         uses: jfrog/setup-jfrog-cli@v4
         env:
