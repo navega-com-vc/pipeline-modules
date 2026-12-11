@@ -108,11 +108,32 @@ jobs:
         with:
           node-version: 24
 
+      - name: Cache de dependências npm/yarn
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/yarn
+            ~/.npm
+          key: node-deps-v1-${{ runner.os }}-${{ hashFiles('**/package.json', '**/yarn.lock', '**/package-lock.json') }}
+          restore-keys: |
+            node-deps-v1-${{ runner.os }}-
+
       - name: Install
         working-directory: ${{ inputs.WORKING_DIRECTORY }}
+        env:
+          NPM_REGISTRY_MODE: ${{ vars.NPM_REGISTRY_MODE }}
         run: |
-          npm config set registry ${{vars.ARTIFACTORY_NPM_REGISTRY}}
-          npm config set -- '//f3capital.jfrog.io/artifactory/api/npm/f3capital-npm/:_auth' "${{secrets.ARTIFACTORY_AUTH}}"
+          # Pacotes públicos vêm do npmjs e só @navega passa pelo JFrog (reduz data transfer cobrado).
+          # Repos com pacotes privados sem escopo definem a variável NPM_REGISTRY_MODE=artifactory.
+          REGISTRY_PATH=$(echo "${{vars.ARTIFACTORY_NPM_REGISTRY}}" | sed 's|https://||')
+          if [ "${NPM_REGISTRY_MODE:-scoped}" = "artifactory" ]; then
+            npm config set registry ${{vars.ARTIFACTORY_NPM_REGISTRY}}
+          else
+            npm config set registry https://registry.npmjs.org/
+            npm config set @navega:registry ${{vars.ARTIFACTORY_NPM_REGISTRY}}
+          fi
+          # credencial restrita ao caminho do JFrog (nunca enviada ao npmjs)
+          npm config set -- "//${REGISTRY_PATH}:_auth" "${{secrets.ARTIFACTORY_AUTH}}"
           npm config set -- 'email' "${{vars.ARTIFACTORY_EMAIL}}"
           echo "always-auth=true" >> ~/.npmrc
           
