@@ -132,6 +132,7 @@ jobs:
         with:
           name: ${{ github.sha }}
           path: ${{ github.sha }}.tar.gz
+          retention-days: 1
 
   quality:
     runs-on: ${{ inputs.RUNS_ON }}

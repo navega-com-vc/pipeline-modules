@@ -96,6 +96,7 @@ jobs:
         with:
           name: securityAnalysis
           path: securityAnalysis.zip
+          retention-days: 1
       
       - name: Config Registry
         working-directory: ${{ inputs.WORKING_DIRECTORY }}
@@ -124,6 +125,7 @@ jobs:
         with:
           name: ${{ github.sha }}
           path: ${{ github.sha }}.tar.gz
+          retention-days: 1
 
   quality:
     runs-on: ${{ inputs.RUNS_ON }}
